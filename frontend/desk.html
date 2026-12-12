@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>现场路线图册</title>
+    <title>现场路线图册 · 东谷高程复核</title>
     <link rel="stylesheet" href="./desk.css">
   </head>
   <body>
@@ -11,21 +11,39 @@
     <main>
       <header>
         <h1>现场路线图册</h1>
-        <p>北岭步道 · 三段观察路线</p>
+        <p>北岭步道 · 三段观察路线 · 东谷高程详图慢图稳定性复核</p>
         <button id="open" type="button">查看沿线剖面</button>
         <p id="profile-status" role="status"></p>
       </header>
       <section id="profile" aria-label="沿线剖面"></section>
       <section aria-labelledby="capture-title">
         <h2 id="capture-title">访问测量</h2>
+        <p class="capture-hint">
+          记录人可以在东谷高程详图等待时保存正在复核的访问：保存后先进入
+          <strong>待核</strong> 并标明“图正在等待”；图片确实显示且取得当前视口证据后，
+          才能形成<strong>有效结论</strong>或另立实测。
+        </p>
         <button id="capture-start" type="button">开始记录</button>
         <button id="capture-stop" type="button" disabled>保存本次测量</button>
         <p id="capture-status" role="status"></p>
       </section>
       <section aria-labelledby="review-title">
         <h2 id="review-title">访问复核</h2>
+        <div class="review-toolbar" role="group" aria-label="按状态查回访问">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+            全部 <span class="filter-count" data-count="all" aria-hidden="true">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">
+            待核 <span class="filter-count" data-count="pending" aria-hidden="true">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="qualified" aria-pressed="false">
+            有效结论 <span class="filter-count" data-count="qualified" aria-hidden="true">0</span>
+          </button>
+        </div>
+        <p id="review-summary" class="review-summary" role="status"></p>
+        <p id="review-notice" class="review-notice" role="status"></p>
         <div id="measurements"></div>
-        <div id="review-result" role="status"></div>
+        <div id="review-result" role="status" aria-live="polite"></div>
       </section>
     </main>
     <script type="module" src="./desk.js"></script>

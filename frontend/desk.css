@@ -1,19 +1,55 @@
 :root {
-  font: 16px/1.6 system-ui, sans-serif;
+  font: 16px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   color: #172e2c;
   background: #eff6f1;
+  --ink: #172e2c;
+  --green: #235e52;
+  --green-dark: #174b40;
+  --line: #cadbd3;
+  --paper: #ffffff;
+  --amber: #8a5a00;
+  --amber-bg: #fdf3dd;
+  --amber-line: #e6c879;
+  --ok: #1d6b4f;
+  --ok-bg: #e3f3ea;
+  --ok-line: #9fd3ba;
+  --blue: #1f4e79;
+  --blue-bg: #e6f0fa;
+  --blue-line: #a9c8e6;
+  --danger: #8c2f2f;
+  --danger-bg: #fbeaea;
 }
-body { margin: 1.5rem auto; max-width: 52rem; padding: 0 1rem; }
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  margin: 0 auto;
+  max-width: 52rem;
+  padding: 1rem 0.85rem 3rem;
+  background: #eff6f1;
+}
+
 nav a { color: #235e52; }
-h1, h2, h3, p { margin: 0 0 .6rem; }
+nav { margin-bottom: .6rem; font-size: .92rem; }
+h1, h2, h3, h4, p { margin: 0 0 .6rem; }
+h1 { font-size: 1.45rem; line-height: 1.3; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1.05rem; }
+h4 { font-size: .98rem; margin-top: .8rem; }
+
 section:empty { display: none; }
-main > :not(section:empty) {
+
+main > section,
+main > header {
   background: white;
   border: 1px solid #cadbd3;
   border-radius: .65rem;
   margin-top: 1rem;
-  padding: 1rem;
+  padding: .9rem 1rem;
 }
+
 button {
   font: inherit;
   border: 1px solid #235e52;
@@ -22,11 +58,335 @@ button {
   background: #f6faf7;
   cursor: pointer;
   margin: .2rem .3rem .2rem 0;
-  padding: .2rem .55rem;
+  padding: .35rem .65rem;
+  min-height: 2.2rem;
+  touch-action: manipulation;
 }
-button:disabled { opacity: .55; cursor: default; }
+button:disabled { opacity: .55; cursor: not-allowed; }
 button[aria-pressed="true"] { background: #235e52; color: white; }
+button:focus-visible { outline: 3px solid #69b3a2; outline-offset: 2px; }
+
 img { display: block; max-width: 100%; }
-.profile-detail { margin-top: 1rem; }
+
+/* ---------- 沿线剖面 / 东谷高程详图（CLS 关键） ---------- */
+
+.profile-list { margin: 0; padding-left: 1.25rem; }
+.profile-row { padding: .35rem 0; }
+.profile-detail { margin-top: .8rem; }
 .profile-detail:empty { display: none; }
-.measurement-row { border-top: 1px solid #cadbd3; padding: .6rem 0; }
+
+.chart-graphic { margin-top: .5rem; }
+.chart-graphic:empty { display: none; }
+
+.chart-block {
+  margin-top: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  padding: .55rem;
+  background: #f7fbf8;
+}
+
+/* 预留与最终图片一致的比例框：图片到达前后占位几何不变。 */
+.chart-frame {
+  position: relative;
+  width: 100%;
+  border-radius: .4rem;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, #e7f0eb 0%, #dce9e2 100%);
+}
+
+.chart-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: .35rem;
+  /* 固有比例由 desk-charts.js 按 PNG 实际尺寸以内联 aspect-ratio 给出，
+     同时保留 width/height 属性：图片未到达时图框已与最终尺寸同比例。 */
+}
+
+.chart-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 .8rem;
+  font-size: .85rem;
+  color: #46665c;
+  pointer-events: none;
+}
+.chart-loading.is-hidden { display: none; }
+
+/* 状态文案区域预留固定行数高度：异步换文案不改变布局几何。 */
+.chart-state {
+  margin: .5rem 0 0;
+  min-height: 4.8em;
+  font-size: .86rem;
+  line-height: 1.55;
+  color: #2c4a42;
+  overflow-wrap: anywhere;
+}
+.chart-state[data-chart-state="waiting"] { color: var(--amber); }
+.chart-state[data-chart-state="displayed"] { color: var(--ok); }
+.chart-state[data-chart-state="collapsed"] { color: #5c6b66; }
+.chart-state[data-chart-state="error"] { color: var(--danger); }
+
+/* ---------- 访问测量提示 ---------- */
+
+.capture-hint {
+  font-size: .88rem;
+  color: #3c574f;
+  background: #f2f8f5;
+  border-left: 3px solid var(--green);
+  border-radius: .35rem;
+  padding: .55rem .7rem;
+}
+.capture-hint strong { color: var(--green-dark); }
+#capture-status, #profile-status { min-height: 1.6em; font-size: .9rem; }
+
+/* ---------- 访问复核工具栏 ---------- */
+
+.review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .5rem;
+}
+.filter-btn {
+  margin: 0;
+  font-size: .9rem;
+  padding: .3rem .7rem;
+  border-color: var(--line);
+  background: #fff;
+  color: #2c4a42;
+}
+.filter-btn .filter-count {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: .25rem;
+  padding: 0 .35em;
+  border-radius: 999px;
+  background: #e4efe9;
+  font-size: .82em;
+  line-height: 1.5;
+}
+.filter-btn.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.filter-btn.is-active .filter-count { background: rgba(255,255,255,.25); color: #fff; }
+
+.review-summary {
+  font-size: .88rem;
+  color: #3c574f;
+  min-height: 1.6em;
+}
+.review-notice {
+  min-height: 1.6em;
+  font-size: .9rem;
+  border-radius: .35rem;
+  padding: 0;
+  margin-bottom: .4rem;
+}
+.review-notice[data-tone="ok"] { color: var(--ok); }
+.review-notice[data-tone="error"] {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid #ecc;
+  padding: .45rem .6rem;
+}
+
+.empty-hint {
+  color: #5c716a;
+  font-size: .92rem;
+  padding: .7rem .2rem;
+}
+
+/* ---------- 凭据卡片 ---------- */
+
+.visit-group { margin-top: .7rem; }
+.visit-group-title {
+  font-size: .95rem;
+  color: var(--green-dark);
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: .3rem;
+  margin-bottom: .5rem;
+}
+.visit-group-list { display: grid; gap: .7rem; }
+
+.visit-card {
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  padding: .7rem .8rem;
+  background: #fcfefd;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+.visit-card[data-status="pending"] {
+  border-color: var(--amber-line);
+  background: #fffdf6;
+}
+.visit-card[data-status="verified"] {
+  border-color: var(--ok-line);
+  background: #f7fdf9;
+}
+.visit-card[data-status="separate"] {
+  border-color: var(--blue-line);
+  background: #f7fbff;
+}
+
+.visit-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.visit-title { font-size: .96rem; }
+.visit-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85em;
+  color: #46665c;
+}
+.visit-kind {
+  font-size: .78rem;
+  color: #5c6b66;
+  background: #eef3f1;
+  border-radius: 999px;
+  padding: .05rem .55rem;
+}
+
+.visit-badge {
+  display: inline-block;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: .05rem .6rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge-pending { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-line); }
+.badge-verified { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+.badge-separate { color: var(--blue); background: var(--blue-bg); border-color: var(--blue-line); }
+
+.visit-meta { font-size: .82rem; color: #5c716a; margin: 0; }
+.visit-chart-line,
+.visit-layout-line {
+  font-size: .85rem;
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* 预留两行高度：等待 → 显示的定点补丁只改文字，不引起卡片高度变化。 */
+.visit-chart-line { min-height: 3.1em; color: #2c4a42; }
+.visit-layout-line { min-height: 3.1em; color: #46665c; font-variant-numeric: tabular-nums; }
+.visit-block-reason {
+  font-size: .82rem;
+  margin: 0;
+  min-height: 1.6em;
+  line-height: 1.5;
+  color: #5c716a;
+  overflow-wrap: anywhere;
+}
+.visit-block-reason[data-blocked="true"] { color: var(--amber); }
+
+.visit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-top: .15rem;
+}
+.visit-actions button,
+.detail-actions button {
+  margin: 0;
+  font-size: .85rem;
+  padding: .32rem .6rem;
+  min-height: 2rem;
+}
+.btn-detail { border-color: #7fa89b; color: var(--green-dark); background: #f2f8f5; }
+.btn-resolve { border-color: var(--ok); color: #fff; background: var(--ok); }
+.btn-separate { border-color: var(--blue); color: #fff; background: var(--blue); }
+.btn-compliance { border-color: var(--green-dark); color: #fff; background: var(--green-dark); }
+.btn-repeat { border-color: var(--line); color: #46665c; background: #fff; }
+button.btn-resolve:disabled,
+button.btn-separate:disabled,
+button.btn-compliance:disabled {
+  background: #e7ece9;
+  border-color: #cfdad5;
+  color: #7c8b85;
+  opacity: 1;
+}
+
+/* ---------- 复核明细 ---------- */
+
+#review-result { margin-top: .9rem; }
+#review-result:empty { display: none; }
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: .5rem;
+  margin-bottom: .6rem;
+}
+.detail-head h3 { margin: 0; }
+.detail-line { font-size: .88rem; margin-bottom: .45rem; overflow-wrap: anywhere; }
+.detail-waiting-note {
+  color: var(--amber);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-line);
+  border-radius: .4rem;
+  padding: .45rem .6rem;
+  font-size: .84rem;
+}
+.detail-subtitle {
+  font-size: .9rem;
+  color: var(--green-dark);
+  margin: .7rem 0 .3rem;
+}
+.evidence-list, .resource-list {
+  margin: 0 0 .4rem;
+  padding-left: 1.2rem;
+  font-size: .82rem;
+  color: #3c574f;
+  display: grid;
+  gap: .25rem;
+}
+.resource-list li { overflow-wrap: anywhere; }
+
+.verdict-box {
+  border-radius: .55rem;
+  padding: .65rem .8rem;
+  margin: .6rem 0;
+  border: 1px solid var(--line);
+  background: #f6faf7;
+}
+.verdict-text { margin: 0; font-size: .9rem; line-height: 1.6; }
+.verdict-pending { color: var(--amber); }
+.verdict-ready { color: #5a4a12; }
+.verdict-ok { color: var(--ok); }
+.verdict-complied { margin-top: .4rem; font-weight: 600; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* ---------- 390 × 844 视口加固 ---------- */
+
+@media (max-width: 430px) {
+  body { padding: .7rem .6rem 2.5rem; }
+  main > section,
+  main > header { padding: .8rem .75rem; border-radius: .55rem; }
+  h1 { font-size: 1.3rem; }
+  button { padding: .4rem .55rem; }
+  .visit-actions button,
+  .detail-actions button { flex: 1 1 auto; }
+  .chart-block { padding: .45rem; }
+  .chart-state { font-size: .82rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
